@@ -1,0 +1,232 @@
+::v-deep .openclaw-debug-dialog {
+  width: min(1240px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 24px);
+  margin: 12px auto !important;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(215, 226, 240, 0.92);
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fcfdff 0%, #f5f8fc 100%);
+  box-shadow: 0 28px 72px rgba(16, 39, 66, 0.18);
+}
+
+::v-deep .openclaw-debug-dialog .el-dialog__header {
+  position: relative;
+  padding: 14px 62px 10px 20px;
+  border-bottom: 1px solid rgba(225, 232, 243, 0.9);
+  background:
+    radial-gradient(circle at top left, rgba(122, 163, 255, 0.1), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 251, 255, 0.94) 100%);
+}
+
+::v-deep .openclaw-debug-dialog .el-dialog__header::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(49, 102, 197, 0.3), rgba(49, 102, 197, 0.04));
+}
+
+.debug-dialog-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding-right: 20px;
+}
+
+.debug-dialog-title {
+  color: #1b2740;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.debug-dialog-fullscreen-toggle {
+  flex: 0 0 auto;
+}
+
+::v-deep .debug-dialog-fullscreen-toggle.el-button {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 12px;
+  border-color: rgba(212, 221, 235, 0.96);
+  background: rgba(255, 255, 255, 0.9);
+  color: #35506f;
+  box-shadow: 0 8px 18px rgba(25, 48, 78, 0.05);
+}
+
+::v-deep .debug-dialog-fullscreen-toggle.el-button:hover,
+::v-deep .debug-dialog-fullscreen-toggle.el-button:focus {
+  border-color: rgba(134, 164, 210, 0.92);
+  color: #2d4f7c;
+  transform: translateY(-1px);
+}
+
+.debug-dialog-fullscreen-glyph {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+::v-deep .debug-dialog-fullscreen-toggle.el-button.is-active {
+  border-color: rgba(74, 123, 212, 0.3);
+  background: linear-gradient(135deg, #edf4ff 0%, #e3edff 100%);
+  color: #2f63c9;
+  box-shadow: 0 10px 20px rgba(47, 99, 201, 0.12);
+}
+
+::v-deep .openclaw-debug-dialog .el-dialog__headerbtn {
+  top: 14px;
+  right: 16px;
+}
+
+::v-deep .openclaw-debug-dialog .el-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: rgba(243, 247, 252, 0.92);
+  color: #7f91ab;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+::v-deep .openclaw-debug-dialog .el-dialog__close:hover {
+  background: #eaf1fb;
+  color: #375c93;
+  transform: translateY(-1px);
+}
+
+::v-deep .openclaw-debug-dialog .el-dialog__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 12px 12px;
+  background:
+    radial-gradient(circle at top right, rgba(198, 219, 255, 0.12), transparent 24%),
+    linear-gradient(180deg, #fbfcfe 0%, #f6f8fc 100%);
+}
+
+.debug-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0;
+  height: min(80vh, 840px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+::v-deep .openclaw-debug-dialog.is-fullscreen {
+  width: calc(100vw - 12px) !important;
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 12px);
+  height: calc(100vh - 12px);
+  margin: 6px auto !important;
+  border-radius: 28px;
+}
+
+::v-deep .openclaw-debug-dialog.is-fullscreen .el-dialog__body {
+  padding: 12px 14px 14px;
+}
+
+::v-deep .openclaw-debug-dialog.is-fullscreen .debug-shell {
+  height: 100%;
+}
+
+@media (max-width: 1180px) {
+  .debug-shell {
+    height: min(78vh, 880px);
+  }
+}
+
+@media (max-width: 760px) {
+  ::v-deep .openclaw-debug-dialog {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 12px);
+    margin: 6px auto !important;
+  }
+
+  ::v-deep .openclaw-debug-dialog .el-dialog__header {
+    padding: 12px 48px 10px 14px;
+  }
+
+  ::v-deep .openclaw-debug-dialog .el-dialog__header::after {
+    left: 18px;
+    right: 18px;
+  }
+
+  .debug-dialog-titlebar {
+    padding-right: 0;
+  }
+
+  ::v-deep .openclaw-debug-dialog .el-dialog__body {
+    padding: 10px;
+  }
+
+  .debug-shell {
+    height: min(82vh, 920px);
+  }
+}
+
+::v-deep .openclaw-debug-settings-dialog {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+::v-deep .openclaw-debug-settings-dialog .el-dialog__header {
+  padding: 18px 20px 12px;
+  border-bottom: 1px solid rgba(225, 232, 243, 0.9);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 251, 255, 0.95) 100%);
+}
+
+::v-deep .openclaw-debug-settings-dialog .el-dialog__body {
+  padding: 18px 20px 20px;
+  background: linear-gradient(180deg, #fbfcfe 0%, #f6f8fc 100%);
+}
+
+.debug-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-row.settings-field {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.settings-label {
+  color: #344a64;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-row ::v-deep .el-select,
+.settings-row ::v-deep .el-input {
+  width: 100%;
+}
+
+.settings-hint {
+  margin-top: -4px;
+  color: #7a8da8;
+  font-size: 12px;
+  line-height: 1.5;
+}

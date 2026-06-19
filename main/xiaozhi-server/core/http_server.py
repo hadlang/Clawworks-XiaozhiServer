@@ -65,6 +65,29 @@ class SimpleHttpServer:
             if port:
                 app = web.Application()
 
+                # 健康检查 / 存活探针（VeFaaS readiness 会探函数端口）
+                async def _health(_req):
+                    return web.Response(text="xiaozhi-server ok")
+
+                app.add_routes([web.get("/", _health)])
+
+                # VeFaaS 单端口反代：aiohttp 占函数端口(http_port)，把设备 WS
+                # /xiaozhi/v1/ 转发到同进程内部 websockets server(server.port)。
+                ws_internal_port = int(server_config.get("port", 8000))
+                if server_config.get("ws_proxy", False) and ws_internal_port != port:
+                    from core.api.ws_proxy_handler import make_device_ws_proxy
+
+                    _dev_proxy = make_device_ws_proxy("127.0.0.1", ws_internal_port)
+                    app.add_routes(
+                        [
+                            web.get("/xiaozhi/v1/", _dev_proxy),
+                            web.get("/xiaozhi/v1", _dev_proxy),
+                        ]
+                    )
+                    self.logger.bind(tag=TAG).info(
+                        f"设备 WS 反代已开启: :{port}/xiaozhi/v1/ → 127.0.0.1:{ws_internal_port}"
+                    )
+
                 if not read_config_from_api:
                     # 如果没有开启智控台，只是单模块运行，就需要再添加简单OTA接口，用于下发websocket接口
                     app.add_routes(

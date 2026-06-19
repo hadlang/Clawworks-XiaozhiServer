@@ -140,14 +140,23 @@ class OpenClawBridgeHub:
 
     async def list_bridges(self) -> list[dict[str, Any]]:
         records = await self.store.list_bridges()
+        by_id = {record["bridgeId"]: record for record in records}
         async with self._connections_lock:
-            active_bridge_ids = {
-                bridge_id
+            active = {
+                bridge_id: conn
                 for bridge_id, conn in self._connections.items()
                 if not conn.closed and not conn.websocket.closed
             }
+        # 合并活跃连接（store 可能因容器重启被清空，但连接仍在内存）
+        for bridge_id, conn in active.items():
+            if bridge_id not in by_id:
+                rec = dict(conn.bridge_record or {})
+                rec.setdefault("bridgeId", bridge_id)
+                rec.setdefault("revokedAt", None)
+                by_id[bridge_id] = rec
+        records = list(by_id.values())
         for record in records:
-            record["connected"] = record["bridgeId"] in active_bridge_ids
+            record["connected"] = record["bridgeId"] in active
         return records
 
     async def has_available_bridge(
@@ -304,7 +313,8 @@ class OpenClawBridgeHub:
         bridge_id: str | None = None,
         account: str | None = None,
     ) -> OpenClawHubConnection | None:
-        records = await self.store.list_bridges()
+        # 路由仅依据「活跃连接自带的 bridge_record」，不依赖磁盘 store
+        # （无状态 token 重启后仍可验证连接，但 store 可能为空）。
         async with self._connections_lock:
             active_connections = {
                 bridge_id_: conn
@@ -316,13 +326,15 @@ class OpenClawBridgeHub:
             return active_connections.get(bridge_id)
 
         candidates = [
-            record
-            for record in records
-            if record["bridgeId"] in active_connections and not record.get("revokedAt")
+            conn
+            for conn in active_connections.values()
+            if not (conn.bridge_record or {}).get("revokedAt")
         ]
         if account:
             account_candidates = [
-                record for record in candidates if record.get("account") == account
+                conn
+                for conn in candidates
+                if (conn.bridge_record or {}).get("account") == account
             ]
             if account_candidates:
                 candidates = account_candidates
@@ -330,9 +342,10 @@ class OpenClawBridgeHub:
         if not candidates:
             return None
 
-        default_candidates = [record for record in candidates if record.get("isDefault")]
-        selected = default_candidates[0] if default_candidates else candidates[0]
-        return active_connections.get(selected["bridgeId"])
+        default_candidates = [
+            conn for conn in candidates if (conn.bridge_record or {}).get("isDefault")
+        ]
+        return default_candidates[0] if default_candidates else candidates[0]
 
     def _is_result_payload(self, payload: dict[str, Any]) -> bool:
         return "id" in payload and ("result" in payload or "error" in payload)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import uuid
 
 from aiohttp import web
@@ -32,10 +33,20 @@ class OpenClawAdminHandler(BaseHandler):
         return (self.config.get("server", {}).get("auth_key") or "").strip()
 
     def _is_authorized(self, request: web.Request) -> bool:
+        admin_key = self._get_admin_key()
+        # P0 fail-closed：未配置 admin_key 时拒绝一切 admin 请求，避免空 Bearer 绕过
+        if not admin_key:
+            self.logger.bind(tag=TAG).error(
+                "OpenClaw admin_key 未配置，已拒绝 admin 请求"
+                "（请设置 openclaw_hub.admin_key 或 server.auth_key）"
+            )
+            return False
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.startswith("Bearer "):
             return False
-        return auth_header[7:].strip() == self._get_admin_key()
+        provided = auth_header[7:].strip()
+        # P0 常量时间比较，避免计时侧信道
+        return hmac.compare_digest(provided, admin_key)
 
     def _get_connection_registry(self):
         if self.connection_registry is not None:

@@ -13,7 +13,12 @@ class BaseHandler:
             "client-id, content-type, device-id, authorization"
         )
         response.headers["Access-Control-Allow-Credentials"] = "true"
-        response.headers["Access-Control-Allow-Origin"] = "*"
+        # P1: 可配置来源；生产应设 server.cors_allow_origin=智控台域名，勿用 *
+        # （* 配 credentials:true 在浏览器本就无效；默认 * 仅为向后兼容）
+        allow_origin = (self.config.get("server", {}) or {}).get(
+            "cors_allow_origin", "*"
+        )
+        response.headers["Access-Control-Allow-Origin"] = allow_origin
 
     async def handle_options(self, request):
         """处理OPTIONS请求，添加CORS头信息"""
